@@ -12,6 +12,22 @@
                     <x-primary-button tag="a" href="{{ route('book.create') }}">
                         Add Book
                     </x-primary-button>
+                    <x-primary-button tag="a" href="{{ route('book.print') }}" target="_blank">
+                        Print Book
+                    </x-primary-button>
+                    <x-primary-button tag="a" href="{{ route('book.export') }}" target="_blank">
+                        Export Book
+                    </x-primary-button>
+                    <x-primary-button
+                        x-data=""
+                        x-on:click.prevent="$dispatch('open-modal', 'import-book')"
+                    >
+                        Import Book
+                    </x-primary-button>
+                    <!-- <x-primary-button
+                        x-data=""
+                        x-on:click.prevent="$dispatch('open-modal', 'import-book')"
+                    >{{ __('Import Excel') }}</x-primary-button> -->
                 </div>
                 <x-table>
                     <x-slot name="head">
@@ -32,11 +48,18 @@
                                 <td>{{ $book->year }}</td>
                                 <td>{{ $book->publisher }}</td>
                                 <td>{{ $book->city }}</td>
-                                <td>{{ $book->cover }}</td>
+                                <td>
+                                    <img src="{{ asset('storage/cover_buku/'.$book->cover) }}" alt="cover buku" width="100">
+                                </td>
                                 <td>{{ $book->bookshelf->name}}</td>
                                 <td>
-                                    <x-primary-button>Edit</x-primary-button>
-                                    <x-danger-button>Delete</x-danger-button>
+                                    <x-primary-button tag="a" href="{{ route('book.edit', $book->id) }}">Edit</x-primary-button>
+                                    <form action="{{ route('book.destroy', $book->id) }}" method="post" onsubmit="return confirm('Apakah yakin?');">
+                                    @csrf
+                                    @method('delete')
+                                        <x-danger-button type="submit">Delete</x-danger-button>
+                                    </form>
+                                   
                                 </td>
                             </tr>
                         @endforeach
@@ -44,5 +67,30 @@
                 </x-table>
             </div>
         </div>
+        <x-modal name="import-book" focusable maxWidth="xl">
+            <form method="post" action="{{ route('book.import') }}" class="p-6" enctype="multipart/form-data">
+            @csrf
+                       
+            <h2 class="text-lg font-medium text-gray-900 dark:text-gray-100">
+                {{ __('Import Data Buku') }}
+            </h2>
+
+            <div class="max-w-xl">
+                <x-input-label for="cover" class="sr-only" value="File Import"/>
+                <x-file-input id="cover" name="file" class="mt-1 block w-full" required/>
+            </div>
+                       
+            <div class="mt-6 flex justify-end">
+                <x-secondary-button x-on:click="$dispatch('close')">
+                    {{ __('Cancel') }}
+                </x-secondary-button>
+                       
+                <x-primary-button class="ml-3">
+                    {{ __('Upload') }}
+                </x-primary-button>
+            </div>
+            </form>
+        </x-modal>
+
     </div>
 </x-app-layout>
