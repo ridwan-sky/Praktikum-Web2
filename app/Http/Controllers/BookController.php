@@ -11,17 +11,24 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
+
+
 class BookController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-        $data['books'] = Book::all();
+   public function index(Request $request)
+{
+    $search = $request->search;
 
-        return view('books.index', $data);
-    }
+    $books = Book::when($search, function ($query, $search) {
+        return $query->where('title', 'like', "%{$search}%")
+                     ->orWhere('author', 'like', "%{$search}%");
+    })->get();
+
+    return view('books.index', compact('books'));
+}
 
     /**
      * Show the form for creating a new resource.
