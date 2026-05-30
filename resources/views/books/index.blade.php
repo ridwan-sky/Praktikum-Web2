@@ -68,7 +68,14 @@
                                 <td>{{ $book->city }}</td>
 
                                 <td>
-                                    <img src="{{ asset('storage/cover_buku/'.$book->cover) }}" alt="cover buku" width="100">
+                                    @if($book->cover)
+                                        <img src="{{ asset('storage/cover_buku/' . $book->cover) }}"
+                                            alt="Cover Buku"
+                                            width="100"
+                                            class="rounded">
+                                    @else
+                                        <span>Tidak ada gambar</span>
+                                    @endif
                                 </td>
 
                                 <td>{{ $book->bookshelf->name }}</td>
